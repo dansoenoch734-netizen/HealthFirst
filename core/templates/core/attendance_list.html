@@ -1,0 +1,191 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Attendance Logs{% endblock %}
+
+{% block content %}
+<div style="max-width: 1100px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.08);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="margin: 0; color: #1a5276;">Attendance Logs</h2>
+            <p style="margin: 4px 0 0; color: #666; font-size: 14px;">Daily check-ins, GPS accuracy, and residence geofence verification</p>
+        </div>
+        <a href="{% url 'schedules' %}" style="background: #1a5276; color: #fff; padding: 10px 16px; border-radius: 5px; text-decoration: none; font-weight: bold; font-size: 14px;">
+            View Schedules
+        </a>
+    </div>
+
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+            <thead>
+                <tr style="background: #f4f6f9; border-bottom: 2px solid #dee2e6; text-align: left;">
+                    <th style="padding: 12px;">Date</th>
+                    <th style="padding: 12px;">Client</th>
+                    <th style="padding: 12px;">Caregiver</th>
+                    <th style="padding: 12px;">Shift</th>
+                    <th style="padding: 12px;">Check-In / Out</th>
+                    <th style="padding: 12px;">Verification</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in attendances %}
+                <tr style="border-bottom: 1px solid #eceff1; vertical-align: top;">
+                    <td style="padding: 12px; font-weight: 600;">{{ record.date|date:"d M Y" }}</td>
+                    <td style="padding: 12px;">{{ record.schedule.assignment.client.full_name }}</td>
+                    <td style="padding: 12px;">{{ record.schedule.assignment.caregiver.full_name }}</td>
+                    <td style="padding: 12px;">
+                        <span style="display:inline-block; padding:3px 8px; border-radius:10px; font-size:12px; font-weight:bold; {% if record.schedule.shift_type == 'Live-in' %}background:#d4efdf; color:#1e8449;{% else %}background:#d6eaf8; color:#1a5276;{% endif %}">
+                            {{ record.schedule.shift_type }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">
+                        <div><strong>In:</strong> {{ record.check_in_time|date:"h:i A"|default:"—" }}</div>
+                        <div><strong>Out:</strong> {{ record.check_out_time|date:"h:i A"|default:"—" }}</div>
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if record.check_in_verification_status == 'Verified' %}
+                            <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#d4efdf; color:#1e8449;">
+                                Verified
+                            </span>
+                        {% elif record.check_in_verification_status == 'Off-Site' %}
+                            <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#fadbd8; color:#922b21;">
+                                Off-Site
+                            </span>
+                        {% elif record.check_in_verification_status == 'Low Accuracy' %}
+                            <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#fcf3cf; color:#9a7d0a;">
+                                Low Accuracy
+                            </span>
+                        {% else %}
+                            <span style="display:inline-block; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:bold; background:#eaecee; color:#566573;">
+                                Unverified
+                            </span>
+                        {% endif %}
+
+                        <div style="font-size:12px; color:#555; margin-top:4px;">
+                            {% if record.check_in_distance_m is not None %}
+                                Dist: {{ record.check_in_distance_m }}m
+                            {% endif %}
+                            {% if record.check_in_accuracy_m is not None %}
+                                {% if record.check_in_distance_m is not None %} · {% endif %}
+                                Acc: ±{{ record.check_in_accuracy_m }}m
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="padding: 24px; text-align: center; color: #777;">
+                        No attendance records found yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Caregiver</th>
+      <th>Client</th>
+      <th>Check In / Out</th>
+      <th>Geofence & Accuracy</th>
+      <th>Shift Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.date }}</td>
+        <td>{{ log.schedule.assignment.caregiver.full_name }}</td>
+        <td>{{ log.schedule.assignment.client.full_name }}</td>
+        <td>
+          In: {{ log.check_in_time|date:"H:i"|default:"—" }}<br>
+          Out: {{ log.check_out_time|date:"H:i"|default:"—" }}
+        </td>
+        <td>
+          {% if log.check_in_verification_status == "Verified" %}
+            <span class="badge bg-success">Verified</span>
+          {% elif log.check_in_verification_status == "Off-Site" %}
+            <span class="badge bg-danger">Off-Site</span>
+          {% elif log.check_in_verification_status == "Low Accuracy" %}
+            <span class="badge bg-warning text-dark">Low Accuracy</span>
+          {% else %}
+            <span class="badge bg-secondary">Unverified</span>
+          {% endif %}
+          {% if log.check_in_distance_m is not None %}
+            <div class="small text-muted mt-1">{{ log.check_in_distance_m|floatformat:0 }}m from residence</div>
+          {% endif %}
+          {% if log.check_in_accuracy_m is not None %}
+            <div class="small text-muted">GPS ±{{ log.check_in_accuracy_m|floatformat:0 }}m</div>
+          {% endif %}
+        </td>
+        <td class="small">{{ log.notes|default:"—" }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select name="verification" class="form-select">
+      <option value="">All Verification Statuses</option>
+      {% for val, label in verification_choices %}
+        <option value="{{ val }}" {% if selected_verification == val %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-outline-primary w-100">Apply</button>
+  </div>
+</form>
+
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Caregiver</th>
+      <th>Client</th>
+      <th>Check In / Out</th>
+      <th>Geofence &amp; Accuracy</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for log in attendances %}
+      <tr>
+        <td>{{ log.date }}</td>
+        <td>{{ log.schedule.assignment.caregiver.full_name }}</td>
+        <td>{{ log.schedule.assignment.client.full_name }}</td>
+        <td>
+          In: {{ log.check_in_time|date:"H:i"|default:"—" }}<br>
+          Out: {{ log.check_out_time|date:"H:i"|default:"—" }}
+        </td>
+        <td>
+          {% if log.check_in_verification_status == "Verified" %}
+            <span class="badge bg-success">Verified</span>
+          {% elif log.check_in_verification_status == "Off-Site" %}
+            <span class="badge bg-danger">Off-Site</span>
+          {% elif log.check_in_verification_status == "Low Accuracy" %}
+            <span class="badge bg-warning text-dark">Low Accuracy</span>
+          {% else %}
+            <span class="badge bg-secondary">Unverified</span>
+          {% endif %}
+          {% if log.check_in_distance_m is not None %}
+            <div class="small text-muted mt-1">{{ log.check_in_distance_m|floatformat:0 }}m from residence</div>
+          {% endif %}
+          {% if log.check_in_accuracy_m is not None %}
+            <div class="small text-muted">GPS ±{{ log.check_in_accuracy_m|floatformat:0 }}m</div>
+          {% endif %}
+        </td>
+        <td class="small">{{ log.notes|default:"—" }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">No attendance logs found.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

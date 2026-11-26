@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Caregiver | Health First</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>HEALTH FIRST</h2>
+        <p>Care Management</p>
+
+        <nav>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'clients' %}">Clients</a>
+            <a href="{% url 'caregivers' %}" class="active">Caregivers</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h2>Delete Caregiver</h2>
+        </div>
+
+        <div class="content-panel">
+
+            <h3>Confirm Deletion</h3>
+
+            <p>
+                Are you sure you want to delete
+                <strong>{{ caregiver.full_name }}</strong>?
+            </p>
+
+            <p>
+                This action will permanently remove this caregiver's
+                record from the system.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <button type="submit" class="primary-button">
+                    Yes, Delete Caregiver
+                </button>
+
+                <a href="{% url 'caregiver_profile' caregiver.id %}"
+                   class="secondary-button">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

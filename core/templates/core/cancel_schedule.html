@@ -1,0 +1,28 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; border: 1px solid #f39c12; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <div style="background-color: #f39c12; color: white; padding: 15px 20px;">
+        <h3 style="margin: 0;">Confirm Shift Cancellation</h3>
+    </div>
+    <div style="padding: 20px; background-color: white;">
+        <p>Are you sure you want to cancel the following shift?</p>
+        <ul style="line-height: 1.8; margin-bottom: 20px;">
+            <li><strong>Client:</strong> {{ schedule.assignment.client.full_name }}</li>
+            <li><strong>Caregiver:</strong> {{ schedule.assignment.caregiver.full_name }}</li>
+            <li><strong>Date:</strong> {{ schedule.shift_date }}</li>
+            <li><strong>Time:</strong> {{ schedule.start_time|time:"H:i" }} to {{ schedule.end_time|time:"H:i" }}</li>
+        </ul>
+        
+        <div style="background-color: #fdfae6; border-left: 4px solid #f39c12; padding: 15px; margin-bottom: 25px;">
+            <strong>Note:</strong> This will preserve the schedule record but mark its status as "Cancelled".
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #e74c3c; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-right: 10px;">Yes, Cancel Shift</button>
+            <a href="{% url 'schedules' %}" style="padding: 10px 20px; text-decoration: none; color: #555; background-color: #f1f1f1; border-radius: 4px; font-weight: bold;">No, Go Back</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

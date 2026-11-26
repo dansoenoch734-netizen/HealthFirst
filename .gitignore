@@ -1,0 +1,8 @@
+﻿venv/
+.env
+db.sqlite3
+__pycache__/
+*.pyc
+staticfiles/
+health-first-mobile/node_modules/
+health-first-mobile/.expo/

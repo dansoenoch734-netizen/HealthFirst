@@ -1,0 +1,49 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <h2>Record Check-Out</h2>
+    <p style="margin-bottom: 20px; color: #555;">Closing shift for <strong>{{ attendance.schedule.assignment.caregiver.full_name }}</strong>.</p>
+
+    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-size: 14px; line-height: 1.6;">
+        <strong>Client:</strong> {{ attendance.schedule.assignment.client.full_name }}<br>
+        <strong>Shift Type:</strong> {{ attendance.schedule.shift_type }}<br>
+        <strong>Shift Block:</strong> {{ attendance.schedule.start_date|date:"d M Y" }} – {{ attendance.schedule.end_date|date:"d M Y" }}<br>
+        <strong>Check-In Time:</strong> {{ attendance.check_in_time|time:"H:i" }}<br>
+        <strong>Daily End Time:</strong> {{ attendance.schedule.daily_end_time|time:"H:i" }}
+    </div>
+
+    <form method="POST" id="checkout-form">
+        {% csrf_token %}
+        <input type="hidden" name="latitude" id="checkout-lat">
+        <input type="hidden" name="longitude" id="checkout-lng">
+
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:bold; margin-bottom:8px;">Departure Notes (Optional)</label>
+            <textarea name="notes" rows="4" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;" placeholder="Summarize the shift, note any client concerns, or document handover details..."></textarea>
+        </div>
+
+        <div style="display:flex; gap:15px; margin-top:20px;">
+            <button type="submit" style="background-color:#e67e22; color:white; border:none; padding:10px 20px; border-radius:5px; cursor:pointer; font-weight:bold;">Confirm Check-Out</button>
+            <a href="{% url 'attendance_list' %}" style="padding:10px 20px; text-decoration:none; color:#555; background-color:#f1f1f1; border-radius:5px; font-weight:bold;">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    var latInput = document.getElementById('checkout-lat');
+    var lngInput = document.getElementById('checkout-lng');
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            function (pos) {
+                latInput.value = pos.coords.latitude;
+                lngInput.value = pos.coords.longitude;
+            },
+            function () {},
+            { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+    }
+})();
+</script>
+{% endblock %}

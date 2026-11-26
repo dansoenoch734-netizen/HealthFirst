@@ -1,0 +1,289 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Edit Client</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}" class="active">Clients</a></li>
+            <li><a href="#">Caregivers</a></li>
+            <li><a href="#">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Edit Client Information</h1>
+                <p class="welcome-text">
+                    Update the information for {{ client.full_name }}.
+                </p>
+            </div>
+        </div>
+
+        <form method="POST" class="content-panel">
+
+            {% csrf_token %}
+
+            <h2>Personal Information</h2>
+
+            <label>Full Name</label>
+            <input type="text" name="full_name"
+                   value="{{ client.full_name }}" required>
+
+            <label>Date of Birth</label>
+            <input type="date" name="date_of_birth"
+                   value="{{ client.date_of_birth|date:'Y-m-d' }}" required>
+
+            <label>Gender</label>
+            <select name="gender" required>
+                <option value="Male" {% if client.gender == "Male" %}selected{% endif %}>Male</option>
+                <option value="Female" {% if client.gender == "Female" %}selected{% endif %}>Female</option>
+                <option value="Other" {% if client.gender == "Other" %}selected{% endif %}>Other</option>
+            </select>
+
+            <label>Phone Number</label>
+            <input type="tel" name="phone_number"
+                   value="{{ client.phone_number }}" required>
+
+            <label>Residential Address</label>
+            <textarea name="residential_address" required>{{ client.residential_address }}</textarea>
+
+            <div style="margin-top: 16px; margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid #1a5276;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
+                    <strong>Residence Geofence Coordinates</strong>
+                    <button type="button" onclick="fillClientCoords()" style="background: #1a5276; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 13px;">
+                        Use Current GPS
+                    </button>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                    <div>
+                        <label style="display:block; font-size:13px; margin-bottom:4px;">Latitude</label>
+                        <input type="text" id="id_residence_lat" name="residence_lat" value="{{ client.residence_lat|default:'' }}" placeholder="e.g. 5.603717" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; margin-bottom:4px;">Longitude</label>
+                        <input type="text" id="id_residence_lng" name="residence_lng" value="{{ client.residence_lng|default:'' }}" placeholder="e.g. -0.186964" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:13px; margin-bottom:4px;">Radius (meters)</label>
+                        <input type="number" id="id_geofence_radius_m" name="geofence_radius_m" value="{{ client.geofence_radius_m|default:150 }}" min="20" max="5000" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+
+            <h2>Emergency Contact</h2>
+
+            <label>Emergency Contact Name</label>
+            <input type="text" name="emergency_contact_name"
+                   value="{{ client.emergency_contact_name }}" required>
+
+            <label>Emergency Contact Phone</label>
+            <input type="tel" name="emergency_contact_phone"
+                   value="{{ client.emergency_contact_phone }}" required>
+
+            <label>Relationship to Client</label>
+            <input type="text" name="emergency_contact_relationship"
+                   value="{{ client.emergency_contact_relationship }}" required>
+
+            <hr>
+
+            <h2>Care Information</h2>
+
+            <label>Medical Conditions</label>
+            <textarea name="medical_conditions">{{ client.medical_conditions }}</textarea>
+
+            <label>Care Requirements</label>
+            <textarea name="care_requirements" required>{{ client.care_requirements }}</textarea>
+
+            <label>Service Required</label>
+            <select name="service_required" required>
+                <option value="Elderly Care" {% if client.service_required == "Elderly Care" %}selected{% endif %}>Elderly Care</option>
+                <option value="Personal Care" {% if client.service_required == "Personal Care" %}selected{% endif %}>Personal Care</option>
+                <option value="Disability Support" {% if client.service_required == "Disability Support" %}selected{% endif %}>Disability Support</option>
+                <option value="Post-Surgery Care" {% if client.service_required == "Post-Surgery Care" %}selected{% endif %}>Post-Surgery Care</option>
+                <option value="General Home Care" {% if client.service_required == "General Home Care" %}selected{% endif %}>General Home Care</option>
+            </select>
+
+            <div style="margin-top:25px;">
+
+                <button type="submit" class="add-client-btn">
+                    Save Changes
+                </button>
+
+                <a href="{% url 'client_profile' client.id %}"
+                   style="margin-left:15px;">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </main>
+
+</div>
+
+<script>
+function fillClientCoords() {
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by this browser.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        function (pos) {
+            document.getElementById("id_residence_lat").value = pos.coords.latitude.toFixed(6);
+            document.getElementById("id_residence_lng").value = pos.coords.longitude.toFixed(6);
+        },
+        function () {
+            alert("Unable to fetch current coordinates.");
+        },
+        { enableHighAccuracy: true }
+    );
+}
+</script>
+
+</body>
+</html>
+<div class="card p-3 mb-3 bg-light border">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <strong>Residence Geofence Coordinates</strong>
+    <button type="button" id="capture-gps-btn" class="btn btn-sm btn-primary">
+      Use Current GPS Location
+    </button>
+  </div>
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label">Latitude</label>
+      {{ form.residence_lat }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Longitude</label>
+      {{ form.residence_lng }}
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Geofence Radius (m)</label>
+      {{ form.geofence_radius_m }}
+    </div>
+  </div>
+  <small id="gps-status-msg" class="text-muted mt-2 d-block">
+    Stand at the client's residence (or paste coordinates from Google Maps) and click capture.
+  </small>
+</div>
+
+<script>
+  document.getElementById("capture-gps-btn")?.addEventListener("click", function () {
+    const statusEl = document.getElementById("gps-status-msg");
+    if (!navigator.geolocation) {
+      statusEl.textContent = "Geolocation is not supported by this browser.";
+      return;
+    }
+    statusEl.textContent = "Capturing high-accuracy GPS coordinates...";
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        document.getElementById("id_residence_lat").value = pos.coords.latitude.toFixed(6);
+        document.getElementById("id_residence_lng").value = pos.coords.longitude.toFixed(6);
+        statusEl.textContent = `Captured (${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}) · Accuracy ±${Math.round(pos.coords.accuracy)}m`;
+      },
+      function (err) {
+        statusEl.textContent = "GPS error: " + err.message;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+</script>
+<div class="card p-3 mb-3 bg-light border">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <strong>Residence Geofence Coordinates</strong>
+    <button type="button" id="capture-gps-btn" class="btn btn-sm btn-primary">
+      Use Current GPS Location
+    </button>
+  </div>
+
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label for="id_residence_lat" class="form-label">Latitude</label>
+      <input
+        type="number"
+        step="0.000001"
+        id="id_residence_lat"
+        name="residence_lat"
+        class="form-control"
+        value="{{ client.residence_lat|default_if_none:'' }}"
+        placeholder="e.g., 5.664120"
+      >
+    </div>
+    <div class="col-md-4">
+      <label for="id_residence_lng" class="form-label">Longitude</label>
+      <input
+        type="number"
+        step="0.000001"
+        id="id_residence_lng"
+        name="residence_lng"
+        class="form-control"
+        value="{{ client.residence_lng|default_if_none:'' }}"
+        placeholder="e.g., -0.268450"
+      >
+    </div>
+    <div class="col-md-4">
+      <label for="id_geofence_radius_m" class="form-label">Geofence Radius (m)</label>
+      <input
+        type="number"
+        min="20"
+        max="5000"
+        id="id_geofence_radius_m"
+        name="geofence_radius_m"
+        class="form-control"
+        value="{{ client.geofence_radius_m|default:150 }}"
+      >
+    </div>
+  </div>
+
+  <small id="gps-status-msg" class="text-muted mt-2 d-block">
+    Click "Use Current GPS Location" while at the residence or enter coordinates manually.
+  </small>
+</div>
+
+<script>
+  document.getElementById("capture-gps-btn")?.addEventListener("click", function () {
+    const statusEl = document.getElementById("gps-status-msg");
+    if (!navigator.geolocation) {
+      statusEl.textContent = "Browser geolocation is unavailable.";
+      return;
+    }
+    statusEl.textContent = "Requesting GPS fix...";
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        document.getElementById("id_residence_lat").value = pos.coords.latitude.toFixed(6);
+        document.getElementById("id_residence_lng").value = pos.coords.longitude.toFixed(6);
+        statusEl.textContent =
+          `Captured (${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}) · ±${Math.round(pos.coords.accuracy)}m`;
+      },
+      function (err) {
+        statusEl.textContent = "Could not capture GPS: " + err.message;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+</script>

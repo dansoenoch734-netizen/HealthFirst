@@ -1,0 +1,102 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Client Profile</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}" class="active">Clients</a></li>
+            <li><a href="#">Caregivers</a></li>
+            <li><a href="#">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Client Profile</h1>
+                <p class="welcome-text">
+                    View complete client information.
+                </p>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <h2>{{ client.full_name }}</h2>
+
+            <hr>
+
+            <h3>Personal Information</h3>
+
+            <p><strong>Date of Birth:</strong> {{ client.date_of_birth|date:"d M Y" }}</p>
+            <p><strong>Gender:</strong> {{ client.gender }}</p>
+            <p><strong>Phone Number:</strong> {{ client.phone_number }}</p>
+            <p><strong>Residential Address:</strong> {{ client.residential_address }}</p>
+
+            <hr>
+
+            <h3>Emergency Contact</h3>
+
+            <p><strong>Contact Name:</strong> {{ client.emergency_contact_name }}</p>
+            <p><strong>Contact Phone:</strong> {{ client.emergency_contact_phone }}</p>
+            <p><strong>Relationship:</strong> {{ client.emergency_contact_relationship }}</p>
+
+            <hr>
+
+            <h3>Care Information</h3>
+
+            <p><strong>Medical Conditions:</strong> {{ client.medical_conditions|default:"Not provided" }}</p>
+            <p><strong>Care Requirements:</strong> {{ client.care_requirements }}</p>
+            <p><strong>Service Required:</strong> {{ client.service_required }}</p>
+            <p><strong>Registration Date:</strong> {{ client.registration_date|date:"d M Y" }}</p>
+
+            <hr>
+
+           <div style="display:flex; gap:15px; flex-wrap:wrap;">
+
+    <a href="{% url 'edit_client' client.id %}"
+       class="add-client-btn"
+       style="text-decoration:none;">
+        Edit Profile
+    </a>
+
+    <a href="{% url 'delete_client' client.id %}"
+       style="background:#b42318; color:white; padding:13px 20px; border-radius:6px; text-decoration:none; font-weight:bold;">
+        Delete Client
+    </a>
+
+    <a href="{% url 'clients' %}"
+       style="text-decoration:none; padding:13px 20px;">
+        Back to Clients
+    </a>
+
+</div>
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

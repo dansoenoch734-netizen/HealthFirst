@@ -1,0 +1,191 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Care Reports{% endblock %}
+
+{% block content %}
+<div class="topbar" style="margin-bottom: 25px;">
+    <div>
+        <h1>Care Reports</h1>
+        <p class="welcome-text">Review daily shift logs and client condition updates.</p>
+    </div>
+</div>
+
+<section class="content-panel">
+
+    <!-- Pending Reports Alert -->
+    {% if pending_reports %}
+    <div style="background-color: #fff3cd; border-left: 4px solid #f1c40f; padding: 15px; margin-bottom: 25px; border-radius: 4px;">
+        <h3 style="margin-top: 0; color: #856404; font-size: 16px;">Action Required: Pending Reports</h3>
+        <p style="margin-bottom: 10px; font-size: 14px; color: #856404;">
+            The following completed shift check-outs are missing a care report:
+        </p>
+        <ul style="list-style-type: none; padding: 0; margin: 0;">
+            {% for pending in pending_reports %}
+            <li style="margin-bottom: 8px; font-size: 14px;">
+                <strong>{{ pending.date|date:"d M Y" }}</strong> ({{ pending.schedule.shift_type }}):
+                {{ pending.schedule.assignment.caregiver.full_name }} for
+                {{ pending.schedule.assignment.client.full_name }}
+                <a href="{% url 'create_care_report' pending.id %}"
+                   style="margin-left: 10px; color: #2980b9; text-decoration: none; font-weight: bold;">
+                    + Write Report
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <h2>Submitted Reports</h2>
+    <div class="table-container">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 12px;">Date</th>
+                    <th style="padding: 12px;">Shift Type</th>
+                    <th style="padding: 12px;">Client</th>
+                    <th style="padding: 12px;">Caregiver</th>
+                    <th style="padding: 12px;">Condition</th>
+                    <th style="padding: 12px;">Alerts</th>
+                    <th style="padding: 12px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px;">{{ report.attendance.date|date:"d M Y" }}</td>
+                    <td style="padding: 12px;">
+                        {% if report.attendance.schedule.shift_type == 'Live-in' %}
+                            <span style="padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: #d4efdf; color: #1e8449;">
+                                Live-in
+                            </span>
+                        {% else %}
+                            <span style="padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: #d6eaf8; color: #1a5276;">
+                                Live-out
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">{{ report.attendance.schedule.assignment.client.full_name }}</td>
+                    <td style="padding: 12px;">{{ report.attendance.schedule.assignment.caregiver.full_name }}</td>
+                    <td style="padding: 12px;">
+                        <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background-color: #e8f4f8; color: #2980b9;">
+                            {{ report.client_condition }}
+                        </span>
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if report.issues_reported %}
+                            <span style="color: #e74c3c; font-weight: bold; font-size: 13px;">⚠ Issue Reported</span>
+                        {% else %}
+                            <span style="color: #7f8c8d; font-size: 13px;">None</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; white-space: nowrap;">
+                        <a href="{% url 'view_care_report' report.id %}"
+                           style="display:inline-block; padding: 5px 10px; background-color: #2c3e50; color: white; text-decoration: none; border-radius: 4px; font-size: 13px;">
+                            View
+                        </a>
+                        <a href="{% url 'edit_care_report' report.id %}"
+                           style="display:inline-block; padding: 5px 10px; background-color: #2980b9; color: white; text-decoration: none; border-radius: 4px; font-size: 13px; margin-left: 4px;">
+                            Edit
+                        </a>
+                        <a href="{% url 'delete_care_report' report.id %}"
+                           style="display:inline-block; padding: 5px 10px; background-color: #e74c3c; color: white; text-decoration: none; border-radius: 4px; font-size: 13px; margin-left: 4px;">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px;">No care reports have been submitted yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Care Reports</h3>
+  {% if escalation_count > 0 %}
+    <a href="?issues_only=1" class="badge bg-danger text-decoration-none p-2">
+      {{ escalation_count }} Escalation Alert(s)
+    </a>
+  {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4">
+    <input
+      type="text"
+      name="q"
+      value="{{ query }}"
+      class="form-control"
+      placeholder="Search client, caregiver, or task..."
+    >
+  </div>
+  <div class="col-md-3">
+    <select name="condition" class="form-select">
+      <option value="">All Conditions</option>
+      {% for val, label in condition_choices %}
+        <option value="{{ val }}" {% if selected_condition == val %}selected{% endif %}>
+          {{ label }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3 d-flex align-items-center">
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        name="issues_only"
+        value="1"
+        id="id_issues_only"
+        {% if issues_only %}checked{% endif %}
+      >
+      <label class="form-check-label" for="id_issues_only">Escalations Only</label>
+    </div>
+  </div>
+  <div class="col-md-2">
+    <button type="submit" class="btn btn-primary w-100">Filter</button>
+  </div>
+</form>
+
+<table class="table table-hover align-middle">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Client</th>
+      <th>Caregiver</th>
+      <th>Condition</th>
+      <th>Tasks &amp; Notes</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reports %}
+      <tr class="{% if r.issues_reported %}table-danger{% endif %}">
+        <td>{{ r.attendance.date }}</td>
+        <td>{{ r.attendance.schedule.assignment.client.full_name }}</td>
+        <td>{{ r.attendance.schedule.assignment.caregiver.full_name }}</td>
+        <td><span class="badge bg-info text-dark">{{ r.client_condition }}</span></td>
+        <td>
+          <strong>Tasks:</strong> {{ r.tasks_completed }}
+          {% if r.caregiver_notes %}
+            <br><small class="text-muted">Notes: {{ r.caregiver_notes }}</small>
+          {% endif %}
+        </td>
+        <td>
+          {% if r.issues_reported %}
+            <span class="badge bg-danger">Escalation</span>
+          {% else %}
+            <span class="badge bg-success">Normal</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="6" class="text-center text-muted">No care reports match the filter.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

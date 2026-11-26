@@ -1,0 +1,144 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Add Caregiver</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}">Clients</a></li>
+            <li><a href="{% url 'caregivers' %}" class="active">Caregivers</a></li>
+            <li><a href="#">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Register New Caregiver</h1>
+                <p class="welcome-text">
+                    Enter the caregiver's personal and professional information.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar">A</div>
+                <div class="profile-details">
+                    <strong>Administrator</strong>
+                    <small>System Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <h2>Caregiver Information</h2>
+            <p>Complete the form below to register a caregiver.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone_number" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email">
+                </div>
+
+                <div class="form-group">
+                    <label>Residential Address</label>
+                    <textarea name="residential_address" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Emergency Contact Name</label>
+                    <input type="text" name="emergency_contact_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Emergency Contact Phone</label>
+                    <input type="tel" name="emergency_contact_phone" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Qualifications</label>
+                    <textarea name="qualifications" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Years of Experience</label>
+                    <input type="number" name="years_of_experience" min="0" value="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Employment Status</label>
+                    <select name="employment_status" required>
+                        <option value="Available">Available</option>
+                        <option value="Assigned">Assigned</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div style="margin-top:25px;">
+                    <button type="submit" class="add-client-btn">
+                        Register Caregiver
+                    </button>
+
+                    <a href="{% url 'caregivers' %}"
+                       style="margin-left:15px; color:#555; text-decoration:none;">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

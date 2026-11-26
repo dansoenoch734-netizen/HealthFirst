@@ -1,0 +1,87 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Delete Care Report{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+
+    <!-- Header -->
+    <div style="margin-bottom: 25px;">
+        <h2 style="color: #c0392b; margin-bottom: 4px;">Delete Care Report</h2>
+        <p style="color: #7f8c8d; margin: 0; font-size: 14px;">
+            This action is irreversible. Review the details carefully before confirming.
+        </p>
+    </div>
+
+    <!-- Card -->
+    <div style="background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden;">
+
+        <!-- Warning banner -->
+        <div style="background-color: #fdecea; border-left: 4px solid #e74c3c; padding: 15px 20px;">
+            <strong style="color: #c0392b; display: block; margin-bottom: 4px;">⚠ This will permanently delete the report</strong>
+            <span style="color: #c0392b; font-size: 14px;">
+                The report cannot be recovered. The shift and attendance record will remain, but the report data (tasks, notes, condition) will be erased.
+            </span>
+        </div>
+
+        <!-- Body -->
+        <div style="padding: 25px;">
+            <p style="margin-top: 0; margin-bottom: 20px; color: #555;">
+                You are about to delete the care report for:
+            </p>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
+                <tbody>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px 0; width: 140px; color: #7f8c8d; font-size: 14px;">Client</td>
+                        <td style="padding: 10px 0; font-weight: 600; color: #2c3e50;">
+                            {{ report.attendance.schedule.assignment.client.full_name }}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px 0; color: #7f8c8d; font-size: 14px;">Caregiver</td>
+                        <td style="padding: 10px 0; font-weight: 600; color: #2c3e50;">
+                            {{ report.attendance.schedule.assignment.caregiver.full_name }}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px 0; color: #7f8c8d; font-size: 14px;">Shift Date</td>
+                        <td style="padding: 10px 0; font-weight: 600; color: #2c3e50;">
+                            {{ report.attendance.schedule.shift_date|date:"F d, Y" }}
+                        </td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #eee;">
+                        <td style="padding: 10px 0; color: #7f8c8d; font-size: 14px;">Condition</td>
+                        <td style="padding: 10px 0;">
+                            <span style="padding: 3px 10px; border-radius: 4px; font-size: 12px;
+                                         background-color: #e8f4f8; color: #2980b9; font-weight: 600;">
+                                {{ report.client_condition }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px 0; color: #7f8c8d; font-size: 14px;">Report created</td>
+                        <td style="padding: 10px 0; color: #2c3e50;">
+                            {{ report.created_at|date:"F d, Y — H:i" }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <form method="POST" style="display: flex; gap: 10px; justify-content: flex-end;">
+                {% csrf_token %}
+                <a href="{% url 'view_care_report' report.id %}"
+                   style="padding: 10px 20px; text-decoration: none; color: #555; background-color: #f1f1f1;
+                          border-radius: 5px; font-weight: 600; display: inline-block;">
+                    Cancel
+                </a>
+                <button type="submit"
+                        style="background-color: #e74c3c; color: white; border: none; padding: 10px 20px;
+                               border-radius: 5px; font-weight: 600; cursor: pointer;">
+                    Yes, Delete Report
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

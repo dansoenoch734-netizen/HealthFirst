@@ -1,0 +1,52 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Edit Care Report{% endblock %}
+
+{% block content %}
+<div style="max-width: 800px; margin: 0 auto; background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+    <h2>Edit Care Report</h2>
+    
+    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 25px; font-size: 14px; border-left: 4px solid #f39c12;">
+        <strong>Client:</strong> {{ report.attendance.schedule.assignment.client.full_name }}<br>
+        <strong>Shift Date:</strong> {{ report.attendance.schedule.shift_date }}<br>
+        <strong>Caregiver:</strong> {{ report.attendance.schedule.assignment.caregiver.full_name }}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:bold; margin-bottom:8px;">Client's Overall Condition</label>
+            <select name="client_condition" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                <option value="Excellent" {% if report.client_condition == 'Excellent' %}selected{% endif %}>Excellent</option>
+                <option value="Good" {% if report.client_condition == 'Good' %}selected{% endif %}>Good</option>
+                <option value="Fair" {% if report.client_condition == 'Fair' %}selected{% endif %}>Fair</option>
+                <option value="Poor" {% if report.client_condition == 'Poor' %}selected{% endif %}>Poor</option>
+                <option value="Needs Attention" {% if report.client_condition == 'Needs Attention' %}selected{% endif %}>Needs Attention</option>
+            </select>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:bold; margin-bottom:8px;">Tasks Completed</label>
+            <textarea name="tasks_completed" rows="3" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">{{ report.tasks_completed }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label style="display:block; font-weight:bold; margin-bottom:8px;">Detailed Shift Notes / Observations</label>
+            <textarea name="caregiver_notes" rows="4" style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">{{ report.caregiver_notes|default_if_none:'' }}</textarea>
+        </div>
+
+        <div style="margin-bottom: 25px; background-color: #fff3cd; padding: 15px; border-radius: 5px;">
+            <label style="display:flex; align-items:center; font-weight:bold; color: #856404; cursor:pointer;">
+                <input type="checkbox" name="issues_reported" style="margin-right: 10px; width: 18px; height: 18px;" {% if report.issues_reported %}checked{% endif %}>
+                Flag this report for administrative review
+            </label>
+        </div>
+
+        <div style="display:flex; gap:15px;">
+            <button type="submit" style="background-color:#f39c12; color:white; border:none; padding:12px 24px; border-radius:5px; cursor:pointer; font-weight:bold;">Update Report</button>
+            <a href="{% url 'care_report_list' %}" style="padding:12px 24px; text-decoration:none; color:#555; background-color:#f1f1f1; border-radius:5px; font-weight:bold;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

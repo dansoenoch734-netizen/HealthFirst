@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Login</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+    <style>
+        /* Add a smooth hover effect for the login button */
+        .login-btn:hover {
+            background-color: #219653 !important;
+        }
+        /* Improve the input focus state */
+        .login-input:focus {
+            outline: none;
+            border-color: #27ae60 !important;
+            box-shadow: 0 0 0 2px rgba(39, 174, 96, 0.2);
+        }
+        /* Smooth hover for the forgot password link */
+        .forgot-link:hover {
+            text-decoration: underline !important;
+        }
+    </style>
+</head>
+<body style="display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f4f7f6; margin: 0;">
+
+    <div style="background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); width: 100%; max-width: 400px; text-align: center;">
+        
+        <!-- Logo saved at: core/static/core/images/logo.png -->
+        <img src="{% static 'core/logo.png' %}" alt="Health First Logo" style="max-width: 150px; margin-bottom: 20px;">
+        <h2 style="color: #2c3e50; margin-bottom: 25px; font-weight: 600;">System Login</h2>
+
+        <!-- Display Django's built-in authentication errors (e.g., wrong password) -->
+        {% if form.errors %}
+            <div style="color: #c0392b; background-color: #fdecea; padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 14px; text-align: left; border-left: 3px solid #c0392b;">
+                {% for error in form.non_field_errors %}
+                    {{ error }}
+                {% empty %}
+                    Your username and password didn't match. Please try again.
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            
+            <div style="margin-bottom: 20px; text-align: left;">
+                <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #34495e; font-size: 14px;">Username</label>
+                <input type="text" name="username" autofocus required autocomplete="username"
+                       class="login-input"
+                       style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; transition: all 0.3s ease; font-size: 14px;">
+            </div>
+            
+            <div style="margin-bottom: 10px; text-align: left;">
+                <label style="display: block; font-weight: 600; margin-bottom: 8px; color: #34495e; font-size: 14px;">Password</label>
+                <input type="password" name="password" required autocomplete="current-password"
+                       class="login-input"
+                       style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; transition: all 0.3s ease; font-size: 14px;">
+            </div>
+
+            <!-- Forgot Password Link -->
+            <div style="text-align: right; margin-top: 5px; margin-bottom: 25px;">
+                <a href="{% url 'password_reset' %}" class="forgot-link" style="font-size: 13px; color: #2980b9; text-decoration: none;">
+                    Forgot Password?
+                </a>
+            </div>
+            
+            <button type="submit" class="login-btn" style="width: 100%; padding: 14px; background-color: #27ae60; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; transition: background-color 0.3s ease;">
+                Log In
+            </button>
+            
+            <!-- Keeps the 'next' parameter so Django redirects properly after login -->
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+    </div>
+
+</body>
+</html>

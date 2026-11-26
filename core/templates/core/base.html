@@ -1,0 +1,203 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Health First | {% block title %}Dashboard{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+
+    <style>
+        .message {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .message.error {
+            background-color: #fdecea;
+            color: #c0392b;
+        }
+
+        .message.success {
+            background-color: #eafaf1;
+            color: #27ae60;
+        }
+
+        .sidebar ul li a.active {
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .logout-btn {
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            color: #e74c3c;
+            padding: 12px 15px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: block;
+            transition: background-color 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background-color: #fdecea;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <!-- Logo -->
+        <div class="brand" style="
+            padding: 15px 20px;
+            text-align: center;
+            background-color: white;
+            margin: 15px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        ">
+
+            <img src="{% static 'core/logo.png' %}"
+                 alt="Health First Logo"
+                 style="
+                    max-width: 100%;
+                    height: auto;
+                    max-height: 80px;
+                    display: block;
+                    margin: 0 auto;
+                 ">
+        </div>
+
+        <!-- Navigation Menu -->
+        <ul>
+
+            <li>
+                <a href="{% url 'dashboard' %}"
+                   class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'clients' %}"
+                   class="{% if request.resolver_match.url_name == 'clients' or request.resolver_match.url_name == 'add_client' or request.resolver_match.url_name == 'client_profile' or request.resolver_match.url_name == 'edit_client' %}active{% endif %}">
+                    Clients
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'caregivers' %}"
+                   class="{% if request.resolver_match.url_name == 'caregivers' or request.resolver_match.url_name == 'add_caregiver' or request.resolver_match.url_name == 'caregiver_profile' or request.resolver_match.url_name == 'edit_caregiver' %}active{% endif %}">
+                    Caregivers
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'assignments' %}"
+                   class="{% if request.resolver_match.url_name == 'assignments' or request.resolver_match.url_name == 'add_assignment' or request.resolver_match.url_name == 'edit_assignment' %}active{% endif %}">
+                    Assignments
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'schedules' %}"
+                   class="{% if request.resolver_match.url_name == 'schedules' or request.resolver_match.url_name == 'add_schedule' or request.resolver_match.url_name == 'edit_schedule' %}active{% endif %}">
+                    Schedules
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'attendance_list' %}"
+                   class="{% if request.resolver_match.url_name == 'attendance_list' or request.resolver_match.url_name == 'check_in' or request.resolver_match.url_name == 'check_out' %}active{% endif %}">
+                    Attendance
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'care_report_list' %}"
+                   class="{% if request.resolver_match.url_name == 'care_report_list' or request.resolver_match.url_name == 'view_care_report' or request.resolver_match.url_name == 'create_care_report' or request.resolver_match.url_name == 'edit_care_report' %}active{% endif %}">
+                    Care Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'settings' %}"
+                   class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                    Settings
+                </a>
+            </li>
+            <a href="{% url 'finance_dashboard' %}" class="nav-link">
+  Finance
+</a>
+
+            <!-- Logout -->
+            <li style="margin-top: 30px;">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="logout-btn">
+                        🚪 Log Out
+                    </button>
+                </form>
+            </li>
+
+        </ul>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- Django Messages -->
+        {% if messages %}
+            <div style="margin-bottom: 15px;">
+
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+        <!-- Page Content -->
+        {% block content %}
+        {% endblock %}
+        <a href="{% url 'attendance_list' %}" class="nav-link">
+  Attendance
+  {% if nav_missed_checkins > 0 %}
+    <span style="background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:0.72rem;margin-left:6px;">
+      {{ nav_missed_checkins }}
+    </span>
+  {% endif %}
+</a>
+
+<a href="{% url 'care_report_list' %}" class="nav-link">
+  Care Reports
+  {% if nav_escalation_count > 0 %}
+    <span style="background:#dc2626;color:#fff;border-radius:999px;padding:1px 7px;font-size:0.72rem;margin-left:6px;">
+      {{ nav_escalation_count }}
+    </span>
+  {% endif %}
+</a>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div>
+        <h1>Client Management</h1>
+        <p class="welcome-text">
+            Register, view and manage your agency's clients.
+        </p>
+    </div>
+
+    <div class="user-profile">
+        <div class="profile-avatar">A</div>
+        <div class="profile-details">
+            <strong>Administrator</strong>
+            <small>System Manager</small>
+        </div>
+    </div>
+</div>
+
+<section class="content-panel">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:15px;">
+        <div>
+            <h2>Registered Clients</h2>
+            <p>Manage your agency's registered clients.</p>
+        </div>
+
+        <a href="{% url 'add_client' %}" class="add-client-btn" style="text-decoration:none;">
+            + Add New Client
+        </a>
+    </div>
+
+    <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; text-align:left;">
+            <thead>
+                <tr style="background:#f3f6f5;">
+                    <th style="padding:14px;">Full Name</th>
+                    <th style="padding:14px;">Phone Number</th>
+                    <th style="padding:14px;">Service Required</th>
+                    <th style="padding:14px;">Registration Date</th>
+                    <th style="padding:14px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in page_obj %}
+                <tr style="border-bottom:1px solid #e5e9ed;">
+                    <td style="padding:14px;">{{ client.full_name }}</td>
+                    <td style="padding:14px;">{{ client.phone_number }}</td>
+                    <td style="padding:14px;">{{ client.service_required }}</td>
+                    <td style="padding:14px;">{{ client.registration_date|date:"d M Y" }}</td>
+                    <td style="padding:14px;">
+                        <a href="{% url 'client_profile' client.id %}" style="color:#176b55; font-weight:bold; text-decoration:none;">
+                            View Profile
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" style="padding:25px; text-align:center; color:#777;">
+                        No clients have been registered yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div style="margin-top: 25px; display: flex; justify-content: center; align-items: center; gap: 10px; font-weight: bold; font-size: 14px;">
+        {% if page_obj.has_previous %}
+            <a href="?page=1" style="padding: 8px 12px; background: #f3f6f5; border-radius: 4px; text-decoration: none; color: #333; border: 1px solid #e5e9ed;">&laquo; First</a>
+            <a href="?page={{ page_obj.previous_page_number }}" style="padding: 8px 12px; background: #f3f6f5; border-radius: 4px; text-decoration: none; color: #333; border: 1px solid #e5e9ed;">Previous</a>
+        {% endif %}
+
+        <span style="padding: 8px 12px; color: #555;">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" style="padding: 8px 12px; background: #f3f6f5; border-radius: 4px; text-decoration: none; color: #333; border: 1px solid #e5e9ed;">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}" style="padding: 8px 12px; background: #f3f6f5; border-radius: 4px; text-decoration: none; color: #333; border: 1px solid #e5e9ed;">Last &raquo;</a>
+        {% endif %}
+    </div>
+
+</section>
+{% endblock %}

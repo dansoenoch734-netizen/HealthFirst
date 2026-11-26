@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Caregiver | Health First</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>HEALTH FIRST</h2>
+        <p>Care Management</p>
+
+        <nav>
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'clients' %}">Clients</a>
+            <a href="{% url 'caregivers' %}" class="active">Caregivers</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h2>Edit Caregiver</h2>
+        </div>
+
+        <div class="content-panel">
+
+            <h3>Update Caregiver Information</h3>
+            <p>Modify the caregiver's details below.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ caregiver.full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth" value="{{ caregiver.date_of_birth|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="Male" {% if caregiver.gender == "Male" %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if caregiver.gender == "Female" %}selected{% endif %}>Female</option>
+                        <option value="Other" {% if caregiver.gender == "Other" %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone_number" value="{{ caregiver.phone_number }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="email" value="{{ caregiver.email }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Residential Address</label>
+                    <textarea name="residential_address" required>{{ caregiver.residential_address }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Emergency Contact Name</label>
+                    <input type="text" name="emergency_contact_name" value="{{ caregiver.emergency_contact_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Emergency Contact Phone</label>
+                    <input type="text" name="emergency_contact_phone" value="{{ caregiver.emergency_contact_phone }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Qualifications</label>
+                    <textarea name="qualifications" required>{{ caregiver.qualifications }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label>Years of Experience</label>
+                    <input type="number" name="years_of_experience" value="{{ caregiver.years_of_experience }}" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Employment Status</label>
+                    <select name="employment_status" required>
+                        <option value="Available" {% if caregiver.employment_status == "Available" %}selected{% endif %}>Available</option>
+                        <option value="Assigned" {% if caregiver.employment_status == "Assigned" %}selected{% endif %}>Assigned</option>
+                        <option value="On Leave" {% if caregiver.employment_status == "On Leave" %}selected{% endif %}>On Leave</option>
+                        <option value="Inactive" {% if caregiver.employment_status == "Inactive" %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="primary-button">Save Changes</button>
+
+                <a href="{% url 'caregiver_profile' caregiver.id %}" class="secondary-button">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

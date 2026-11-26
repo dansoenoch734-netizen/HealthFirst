@@ -1,0 +1,147 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Caregivers</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}">Clients</a></li>
+            <li><a href="{% url 'caregivers' %}" class="active">Caregivers</a></li>
+           <li><a href="{% url 'assignments' %}">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Caregiver Management</h1>
+                <p class="welcome-text">
+                    Register, view and manage your agency's caregivers.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar">A</div>
+                <div class="profile-details">
+                    <strong>Administrator</strong>
+                    <small>System Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; flex-wrap:wrap; gap:15px;">
+
+                <div>
+                    <h2>Registered Caregivers</h2>
+                    <p>Manage your agency's registered caregivers.</p>
+                </div>
+
+                <a href="{% url 'add_caregiver' %}"
+                   class="add-client-btn"
+                   style="text-decoration:none;">
+                    + Add New Caregiver
+                </a>
+
+            </div>
+
+            <div style="overflow-x:auto;">
+
+                <table style="width:100%; border-collapse:collapse; text-align:left;">
+
+                    <thead>
+                        <tr style="background:#f3f6f5;">
+                            <th style="padding:14px;">Full Name</th>
+                            <th style="padding:14px;">Phone Number</th>
+                            <th style="padding:14px;">Qualifications</th>
+                            <th style="padding:14px;">Experience</th>
+                            <th style="padding:14px;">Employment Status</th>
+                            <th style="padding:14px;">Registration Date</th>
+                            <th style="padding:14px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for caregiver in caregivers %}
+
+                        <tr style="border-bottom:1px solid #e5e9ed;">
+
+                            <td style="padding:14px;">
+                                {{ caregiver.full_name }}
+                            </td>
+
+                            <td style="padding:14px;">
+                                {{ caregiver.phone_number }}
+                            </td>
+
+                            <td style="padding:14px;">
+                                {{ caregiver.qualifications }}
+                            </td>
+
+                            <td style="padding:14px;">
+                                {{ caregiver.years_of_experience }} years
+                            </td>
+
+                            <td style="padding:14px;">
+                                {{ caregiver.employment_status }}
+                            </td>
+
+                            <td style="padding:14px;">
+                                {{ caregiver.registration_date|date:"d M Y" }}
+                            </td>
+
+                            <td style="padding:14px;">
+                                <a href="{% url 'caregiver_profile' caregiver.id %}"
+                                   style="color:#176b55; font-weight:bold; text-decoration:none;">
+                                    View Profile
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                style="padding:25px; text-align:center; color:#777;">
+                                No caregivers have been registered yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,149 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Create Assignment</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}">Clients</a></li>
+            <li><a href="{% url 'caregivers' %}">Caregivers</a></li>
+            <li><a href="{% url 'assignments' %}" class="active">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Create Assignment</h1>
+                <p class="welcome-text">
+                    Assign an available caregiver to a registered client.
+                </p>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <h2>Assignment Information</h2>
+            <p>Complete the details below to create a new care assignment.</p>
+
+            {% if error %}
+                <p style="color:red; font-weight:bold;">{{ error }}</p>
+            {% endif %}
+
+            {% if not clients %}
+                <p style="color:#b45309;">
+                    No clients are registered yet. Register a client before creating an assignment.
+                </p>
+            {% endif %}
+
+            {% if not caregivers %}
+                <p style="color:#b45309;">
+                    No available caregivers found. Register a caregiver or update an existing caregiver's status.
+                </p>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label>Select Client</label>
+                    <select name="client" required>
+                        <option value="">-- Select Client --</option>
+                        {% for client in clients %}
+                            <option value="{{ client.id }}">
+                                {{ client.full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Select Caregiver</label>
+                    <select name="caregiver" required>
+                        <option value="">-- Select Available Caregiver --</option>
+                        {% for caregiver in caregivers %}
+                            <option value="{{ caregiver.id }}">
+                                {{ caregiver.full_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Service Type</label>
+                    <select name="service_type" required>
+                        <option value="">-- Select Service --</option>
+                        <option value="Elderly Care">Elderly Care</option>
+                        <option value="Personal Care">Personal Care</option>
+                        <option value="Disability Support">Disability Support</option>
+                        <option value="Post-Surgery Care">Post-Surgery Care</option>
+                        <option value="General Home Care">General Home Care</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" name="start_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>End Date (Optional)</label>
+                    <input type="date" name="end_date">
+                </div>
+
+                <div class="form-group">
+                    <label>Assignment Status</label>
+                    <select name="status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Additional Notes</label>
+                    <textarea name="notes"
+                              placeholder="Enter any additional instructions..."></textarea>
+                </div>
+
+                <button type="submit" class="add-client-btn"
+                    {% if not clients or not caregivers %}disabled{% endif %}>
+                    Create Assignment
+                </button>
+
+                <a href="{% url 'assignments' %}"
+                   style="margin-left:15px; text-decoration:none; color:#555;">
+                    Cancel
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

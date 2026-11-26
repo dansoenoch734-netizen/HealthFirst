@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="card border-danger" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header bg-danger text-white" style="padding: 15px;">
+        <h3 style="margin: 0;">Permanent Deletion</h3>
+    </div>
+    <div class="card-body" style="padding: 20px; background: white; border: 1px solid #ddd; border-top: none;">
+        <p>Are you sure you want to <strong>permanently delete</strong> this scheduled shift?</p>
+        <ul style="line-height: 1.8; margin-bottom: 20px;">
+            <li><strong>Client:</strong> {{ schedule.assignment.client.full_name }}</li>
+            <li><strong>Caregiver:</strong> {{ schedule.assignment.caregiver.full_name }}</li>
+            <li><strong>Date:</strong> {{ schedule.shift_date }}</li>
+        </ul>
+        
+        <div style="background-color: #ffeaea; border-left: 4px solid #e74c3c; padding: 15px; margin-bottom: 25px; color: #c0392b;">
+            <strong>Warning:</strong> Unlike cancelling, this action removes the record entirely from the database and cannot be undone.
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" style="background-color: #c0392b; color: white; border: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; margin-right: 10px;">Yes, Delete Permanently</button>
+            <a href="{% url 'schedules' %}" style="padding: 10px 20px; text-decoration: none; color: #555; background-color: #f1f1f1; border-radius: 4px; font-weight: bold;">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Caregiver Profile</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}">Clients</a></li>
+            <li><a href="{% url 'caregivers' %}" class="active">Caregivers</a></li>
+            <li><a href="#">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Caregiver Profile</h1>
+                <p class="welcome-text">
+                    View the caregiver's personal and professional information.
+                </p>
+            </div>
+
+            <div class="user-profile">
+                <div class="profile-avatar">A</div>
+                <div class="profile-details">
+                    <strong>Administrator</strong>
+                    <small>System Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:25px;">
+
+                <div>
+                    <h2>{{ caregiver.full_name }}</h2>
+                    <p>Caregiver Information</p>
+                </div>
+
+                <div>
+                    <a href="{% url 'edit_caregiver' caregiver.id %}"
+                       class="add-client-btn"
+                       style="text-decoration:none;">
+                        Edit Profile
+                    </a>
+                    <a href="{% url 'delete_caregiver' caregiver.id %}"
+   class="secondary-button"
+   style="text-decoration:none; margin-left:10px;">
+    Delete Caregiver
+</a>
+
+                    <a href="{% url 'caregivers' %}"
+                       style="margin-left:15px; color:#555; text-decoration:none;">
+                        Back to Caregivers
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="profile-section">
+
+                <h3>Personal Information</h3>
+
+                <p><strong>Full Name:</strong> {{ caregiver.full_name }}</p>
+
+                <p><strong>Date of Birth:</strong> {{ caregiver.date_of_birth|date:"d M Y" }}</p>
+
+                <p><strong>Gender:</strong> {{ caregiver.gender }}</p>
+
+                <p><strong>Phone Number:</strong> {{ caregiver.phone_number }}</p>
+
+                <p><strong>Email Address:</strong> {{ caregiver.email|default:"Not provided" }}</p>
+
+                <p><strong>Residential Address:</strong> {{ caregiver.residential_address }}</p>
+
+            </div>
+
+            <div class="profile-section">
+
+                <h3>Emergency Contact Information</h3>
+
+                <p><strong>Contact Name:</strong> {{ caregiver.emergency_contact_name }}</p>
+
+                <p><strong>Contact Phone:</strong> {{ caregiver.emergency_contact_phone }}</p>
+
+            </div>
+
+            <div class="profile-section">
+
+                <h3>Professional Information</h3>
+
+                <p><strong>Qualifications:</strong> {{ caregiver.qualifications }}</p>
+
+                <p><strong>Years of Experience:</strong> {{ caregiver.years_of_experience }} years</p>
+
+                <p><strong>Employment Status:</strong> {{ caregiver.employment_status }}</p>
+
+                <p><strong>Registration Date:</strong> {{ caregiver.registration_date|date:"d M Y" }}</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

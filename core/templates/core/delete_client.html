@@ -1,0 +1,81 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Delete Client</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}" class="active">Clients</a></li>
+            <li><a href="#">Caregivers</a></li>
+            <li><a href="#">Assignments</a></li>
+            <li><a href="#">Schedules</a></li>
+            <li><a href="#">Attendance</a></li>
+            <li><a href="#">Care Reports</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Delete Client</h1>
+                <p class="welcome-text">
+                    Confirm the removal of this client record.
+                </p>
+            </div>
+        </div>
+
+        <section class="content-panel">
+
+            <h2>Are you sure?</h2>
+
+            <p>
+                You are about to permanently delete the client record belonging to:
+            </p>
+
+            <h3>{{ client.full_name }}</h3>
+
+            <p style="color:#b42318; margin-top:15px;">
+                Warning: This action cannot be undone.
+            </p>
+
+            <form method="POST" style="margin-top:25px;">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        style="background:#b42318; color:white; border:none; padding:13px 22px; border-radius:6px; cursor:pointer; font-weight:bold;">
+                    Yes, Delete Client
+                </button>
+
+                <a href="{% url 'client_profile' client.id %}"
+                   style="margin-left:15px; text-decoration:none;">
+                    Cancel
+                </a>
+
+            </form>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

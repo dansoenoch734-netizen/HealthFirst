@@ -1,0 +1,217 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="topbar" style="margin-bottom: 25px;">
+    <div>
+        <h1>System Dashboard</h1>
+        <p class="welcome-text">
+            Welcome back. Here's what's happening with your care operation today.
+        </p>
+    </div>
+    <div style="color: #7f8c8d; font-size: 14px; text-align: right;">
+        <div style="font-weight: 600; color: #2c3e50;">{{ today|date:"l" }}</div>
+        <div>{{ today|date:"F d, Y" }}</div>
+    </div>
+</div>
+
+<section class="content-panel">
+
+    <!-- ================================================================
+         ATTENTION REQUIRED — surfaced first because it's what matters
+         ================================================================ -->
+    {% if pending_reports > 0 or unassigned_shifts > 0 or missed_checkins > 0 %}
+    <div style="background-color: #fff3cd; border-left: 4px solid #f39c12; padding: 15px 20px; border-radius: 6px; margin-bottom: 25px;">
+        <h3 style="margin: 0 0 10px 0; color: #856404; font-size: 16px;">⚠ Attention Required</h3>
+        <ul style="margin: 0; padding-left: 20px; color: #856404; font-size: 14px; line-height: 1.7;">
+            {% if pending_reports > 0 %}
+                <li>
+                    <strong>{{ pending_reports }}</strong> care report{{ pending_reports|pluralize }} still pending.
+                    <a href="{% url 'care_report_list' %}" style="color: #856404; font-weight: bold;">Review →</a>
+                </li>
+            {% endif %}
+            {% if unassigned_shifts > 0 %}
+                <li>
+                    <strong>{{ unassigned_shifts }}</strong> shift{{ unassigned_shifts|pluralize }} today without an active assignment.
+                    <a href="{% url 'schedules' %}" style="color: #856404; font-weight: bold;">Review →</a>
+                </li>
+            {% endif %}
+            {% if missed_checkins > 0 %}
+                <li>
+                    <strong>{{ missed_checkins }}</strong> caregiver{{ missed_checkins|pluralize }} haven't checked in for a shift starting over 30 minutes ago.
+                    <a href="{% url 'attendance_list' %}" style="color: #856404; font-weight: bold;">Review →</a>
+                </li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <!-- ================================================================
+         ANALYTICS CARDS
+         ================================================================ -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+
+        <!-- Total Clients -->
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 4px solid #2980b9;">
+            <h3 style="margin: 0 0 10px 0; color: #7f8c8d; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Total Clients</h3>
+            <div style="font-size: 32px; font-weight: bold; color: #2c3e50; line-height: 1;">{{ total_clients }}</div>
+            <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">
+                {{ active_assignments }} active assignment{{ active_assignments|pluralize }}
+            </div>
+        </div>
+
+        <!-- Active Caregivers -->
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 4px solid #27ae60;">
+            <h3 style="margin: 0 0 10px 0; color: #7f8c8d; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Active Caregivers</h3>
+            <div style="font-size: 32px; font-weight: bold; color: #2c3e50; line-height: 1;">{{ active_caregivers }}</div>
+            <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">
+                {{ available_caregivers }} available &middot; {{ assigned_caregivers }} assigned
+            </div>
+        </div>
+
+        <!-- Today's Shifts -->
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 4px solid #8e44ad;">
+            <h3 style="margin: 0 0 10px 0; color: #7f8c8d; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Today's Shifts</h3>
+            <div style="font-size: 32px; font-weight: bold; color: #2c3e50; line-height: 1;">{{ todays_shifts }}</div>
+            <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">
+                {{ completed_today }} completed &middot; {{ remaining_today }} remaining
+            </div>
+        </div>
+
+        <!-- Pending Reports -->
+        <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border-left: 4px solid #f39c12;">
+            <h3 style="margin: 0 0 10px 0; color: #7f8c8d; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px;">Pending Reports</h3>
+            <div style="font-size: 32px; font-weight: bold; line-height: 1; {% if pending_reports > 0 %}color: #e74c3c;{% else %}color: #2c3e50;{% endif %}">
+                {{ pending_reports }}
+            </div>
+            <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">
+                {% if pending_reports > 0 %}
+                    <a href="{% url 'care_report_list' %}" style="color: #e74c3c; text-decoration: none; font-weight: 600;">Action required →</a>
+                {% else %}
+                    All caught up
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================================================================
+         TWO-COLUMN LAYOUT — Upcoming Shifts + Recent Activity
+         ================================================================ -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 25px; align-items: start;">
+
+        <!-- Upcoming Schedule (main column) -->
+        <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0;">Upcoming Schedule</h2>
+                <a href="{% url 'schedules' %}" style="color: #2980b9; text-decoration: none; font-weight: 600; font-size: 14px;">
+                    View all &rarr;
+                </a>
+            </div>
+
+            <div class="table-container" style="background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); overflow: hidden;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; background-color: #f8f9fa;">
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Shift Block</th>
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Type</th>
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Hours</th>
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Client</th>
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Caregiver</th>
+                            <th style="padding: 12px; font-size: 13px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 0.5px;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for shift in upcoming_shifts %}
+                        <tr style="border-top: 1px solid #eee;">
+                            <td style="padding: 12px; font-size: 13px;">
+                                {% if shift.start_date == today and shift.end_date == today %}
+                                    <span style="display: inline-block; padding: 2px 8px; border-radius: 4px; background-color: #27ae60; color: white; font-size: 12px; font-weight: 600;">Today</span>
+                                {% else %}
+                                    {{ shift.start_date|date:"d M Y" }}
+                                    {% if shift.end_date and shift.end_date != shift.start_date %}
+                                        – {{ shift.end_date|date:"d M Y" }}
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px; font-size: 12px;">
+                                {% if shift.shift_type == 'Live-in' %}
+                                    <span style="padding: 2px 7px; border-radius: 4px; font-weight: 600; background-color: #d4efdf; color: #1e8449;">Live-in</span>
+                                {% else %}
+                                    <span style="padding: 2px 7px; border-radius: 4px; font-weight: 600; background-color: #d6eaf8; color: #1a5276;">Live-out</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 12px; font-size: 13px;">{{ shift.daily_start_time|time:"H:i" }} – {{ shift.daily_end_time|time:"H:i" }}</td>
+                            <td style="padding: 12px; font-size: 13px;">{{ shift.assignment.client.full_name }}</td>
+                            <td style="padding: 12px; font-size: 13px;">{{ shift.assignment.caregiver.full_name }}</td>
+                            <td style="padding: 12px;">
+                                <span style="padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
+                                             {% if shift.status == 'Completed' %}background-color: #eafaf1; color: #27ae60;
+                                             {% elif shift.status == 'Cancelled' %}background-color: #fdecea; color: #c0392b;
+                                             {% elif shift.status == 'Missed' %}background-color: #fdecea; color: #c0392b;
+                                             {% else %}background-color: #e8f4f8; color: #2980b9;{% endif %}">
+                                    {{ shift.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align:center; padding: 40px 20px; color: #7f8c8d;">
+                                No upcoming shifts scheduled.
+                                <a href="{% url 'add_schedule' %}" style="color: #2980b9; text-decoration: none; font-weight: 600;">Schedule one →</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Activity (side column) -->
+        <div>
+            <h2 style="margin: 0 0 15px 0;">Recent Activity</h2>
+
+            <div style="background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); padding: 5px 0;">
+                {% for activity in recent_activity %}
+                    <div style="padding: 12px 15px; border-bottom: 1px solid #f0f0f0; font-size: 13px; color: #555;">
+                        <div style="color: #2c3e50; margin-bottom: 3px;">
+                            {{ activity.text }}
+                        </div>
+                        <div style="color: #95a5a6; font-size: 12px;">
+                            {{ activity.timestamp|date:"M d, H:i" }}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div style="padding: 25px 15px; text-align: center; color: #7f8c8d; font-size: 13px;">
+                        No recent activity.
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Quick actions -->
+            <h2 style="margin: 25px 0 15px 0;">Quick Actions</h2>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+                <a href="{% url 'add_client' %}"
+                   style="padding: 10px 15px; background-color: #2980b9; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; font-size: 14px; text-align: center;">
+                    + Add Client
+                </a>
+                <a href="{% url 'add_caregiver' %}"
+                   style="padding: 10px 15px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; font-size: 14px; text-align: center;">
+                    + Add Caregiver
+                </a>
+                <a href="{% url 'add_assignment' %}"
+                   style="padding: 10px 15px; background-color: #8e44ad; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; font-size: 14px; text-align: center;">
+                    + New Assignment
+                </a>
+                <a href="{% url 'add_schedule' %}"
+                   style="padding: 10px 15px; background-color: #f39c12; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; font-size: 14px; text-align: center;">
+                    + Schedule Shift
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

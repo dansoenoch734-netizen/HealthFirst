@@ -1,0 +1,161 @@
+{% extends 'core/base.html' %}
+
+{% block title %}View Care Report{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+
+    <!-- Page header: title on left, action buttons on right -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="margin-bottom: 4px;">Care Report Details</h2>
+            <p style="color:#7f8c8d; margin:0; font-size:14px;">A complete summary of the caregiver's shift report.</p>
+        </div>
+
+        <div style="display:flex; gap: 10px; flex-wrap: wrap;">
+            <a href="{% url 'export_report_pdf' report.id %}"
+               style="padding:10px 20px; background-color:#2980b9; color:white; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-flex; align-items:center; gap:6px;"
+               title="Download this report as a PDF">
+                📄 Download PDF
+            </a>
+            <a href="{% url 'care_report_list' %}"
+               style="padding:10px 20px; background-color:#f1f1f1; color:#555; text-decoration:none; border-radius:5px; font-weight:bold; display:inline-flex; align-items:center;"
+               title="Return to the list of care reports">
+                &larr; Back to Reports
+            </a>
+        </div>
+    </div>
+
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+
+        <!-- Header: Client, caregiver, shift, status badges -->
+        <div style="border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 25px;">
+            <div style="display:flex; justify-content:space-between; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h3 style="margin-top:0; margin-bottom:6px;">
+                        Client: {{ report.attendance.schedule.assignment.client.full_name }}
+                    </h3>
+                    <p style="color:#7f8c8d; margin:0 0 4px 0;">
+                        <strong>Caregiver:</strong> {{ report.attendance.schedule.assignment.caregiver.full_name }}
+                    </p>
+                    <p style="color:#7f8c8d; margin:0;">
+                        <strong>Shift:</strong>
+                        {{ report.attendance.schedule.shift_date|date:"F d, Y" }}
+                        &middot;
+                        {{ report.attendance.schedule.start_time|time:"H:i" }} – {{ report.attendance.schedule.end_time|time:"H:i" }}
+                    </p>
+                </div>
+
+                <div style="text-align:right;">
+                    <span style="display:inline-block; padding: 6px 12px; border-radius: 4px; font-size: 14px;
+                                 background-color: #e8f4f8; color: #2980b9; font-weight:bold;">
+                        Condition: {{ report.client_condition }}
+                    </span>
+                    {% if report.issues_reported %}
+                        <div style="color: #e74c3c; font-weight: bold; font-size: 13px; margin-top: 8px;">
+                            ⚠ Issue Reported
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Services / assignment context -->
+        <div style="margin-bottom: 25px;">
+            <h4 style="color:#2c3e50; margin-bottom: 10px;">Assignment Details</h4>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px 25px;
+                        background-color:#f8f9fa; padding:15px; border-radius:5px; border:1px solid #eee; font-size:14px;">
+                <div><strong>Service Type:</strong> {{ report.attendance.schedule.assignment.service_type }}</div>
+                <div><strong>Service Required:</strong> {{ report.attendance.schedule.assignment.client.service_required }}</div>
+                <div><strong>Assignment Start:</strong> {{ report.attendance.schedule.assignment.start_date|date:"M d, Y" }}</div>
+                <div>
+                    <strong>Assignment End:</strong>
+                    {% if report.attendance.schedule.assignment.end_date %}
+                        {{ report.attendance.schedule.assignment.end_date|date:"M d, Y" }}
+                    {% else %}
+                        <span style="color:#7f8c8d;">Ongoing</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Attendance summary -->
+        <div style="margin-bottom: 25px;">
+            <h4 style="color:#2c3e50; margin-bottom: 10px;">Attendance</h4>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px 25px;
+                        background-color:#f8f9fa; padding:15px; border-radius:5px; border:1px solid #eee; font-size:14px;">
+                <div>
+                    <strong>Check-In:</strong>
+                    {% if report.attendance.check_in_time %}
+                        {{ report.attendance.check_in_time|date:"M d, Y — H:i" }}
+                        {% if report.attendance.check_in_lat %}
+                            &nbsp;
+                            <a href="https://www.google.com/maps?q={{ report.attendance.check_in_lat }},{{ report.attendance.check_in_lng }}"
+                               target="_blank" rel="noopener noreferrer"
+                               style="color:#2980b9; text-decoration:none; font-size:12px;">(Map)</a>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:#7f8c8d;">—</span>
+                    {% endif %}
+                </div>
+                <div>
+                    <strong>Check-Out:</strong>
+                    {% if report.attendance.check_out_time %}
+                        {{ report.attendance.check_out_time|date:"M d, Y — H:i" }}
+                        {% if report.attendance.check_out_lat %}
+                            &nbsp;
+                            <a href="https://www.google.com/maps?q={{ report.attendance.check_out_lat }},{{ report.attendance.check_out_lng }}"
+                               target="_blank" rel="noopener noreferrer"
+                               style="color:#2980b9; text-decoration:none; font-size:12px;">(Map)</a>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:#7f8c8d;">—</span>
+                    {% endif %}
+                </div>
+                <div><strong>Attendance Status:</strong> {{ report.attendance.status }}</div>
+                <div>
+                    <strong>Duration:</strong>
+                    {% if report.attendance.check_in_time and report.attendance.check_out_time %}
+                        {{ report.attendance.check_in_time|timesince:report.attendance.check_out_time }}
+                    {% else %}
+                        <span style="color:#7f8c8d;">—</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks completed -->
+        <div style="margin-bottom: 25px;">
+            <h4 style="color:#2c3e50; margin-bottom: 10px;">Tasks Completed</h4>
+            <div style="background-color:#f8f9fa; padding:15px; border-radius:5px; border:1px solid #eee;
+                        white-space: pre-wrap; line-height: 1.6;">
+                {% if report.tasks_completed %}
+                    {{ report.tasks_completed }}
+                {% else %}
+                    <span style="color:#7f8c8d;">No tasks were recorded for this shift.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Detailed notes -->
+        <div style="margin-bottom: 25px;">
+            <h4 style="color:#2c3e50; margin-bottom: 10px;">Detailed Shift Notes</h4>
+            <div style="background-color:#f8f9fa; padding:15px; border-radius:5px; border:1px solid #eee;
+                        white-space: pre-wrap; line-height: 1.6;">
+                {% if report.caregiver_notes %}
+                    {{ report.caregiver_notes }}
+                {% else %}
+                    <span style="color:#7f8c8d;">No additional notes provided.</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="font-size:13px; color:#7f8c8d; border-top: 1px solid #eee; padding-top: 15px;">
+            <strong>Submitted by:</strong> {{ report.attendance.schedule.assignment.caregiver.full_name }}<br>
+            <strong>Report Created:</strong> {{ report.created_at|date:"F d, Y — H:i" }}<br>
+            <strong>Last Updated:</strong> {{ report.updated_at|date:"F d, Y — H:i" }}
+        </div>
+    </div>
+</div>
+{% endblock %}

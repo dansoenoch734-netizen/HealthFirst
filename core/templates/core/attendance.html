@@ -1,0 +1,115 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="topbar">
+    <div>
+        <h1>Attendance Tracking</h1>
+        <p class="welcome-text">Monitor caregiver check-ins, GPS coordinates, and shift completions.</p>
+    </div>
+</div>
+
+<section class="content-panel">
+    {% if messages %}
+        <div style="margin-bottom: 20px;">
+            {% for message in messages %}
+                <div style="padding: 12px 15px; border-radius: 5px; margin-bottom: 10px; font-weight: bold;
+                    {% if message.tags == 'error' %}background-color: #fee2e2; color: #991b1b;{% else %}background-color: #dcfce7; color: #166534;{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div style="margin-bottom:25px;">
+        <h2>Shift Attendance</h2>
+        <p>Record arrivals, GPS locations, and departures for scheduled shift blocks.</p>
+    </div>
+
+    <div class="table-container">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                    <th style="padding: 12px;">Shift Block</th>
+                    <th style="padding: 12px;">Type</th>
+                    <th style="padding: 12px;">Daily Hours</th>
+                    <th style="padding: 12px;">Caregiver</th>
+                    <th style="padding: 12px;">Client</th>
+                    <th style="padding: 12px;">Latest In / Out</th>
+                    <th style="padding: 12px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for schedule in schedules %}
+                {% with att=schedule.latest_attendance %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td style="padding: 12px;">
+                        {{ schedule.start_date|date:"d M Y" }}
+                        {% if schedule.end_date and schedule.end_date != schedule.start_date %}
+                            – {{ schedule.end_date|date:"d M Y" }}
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">
+                        {% if schedule.shift_type == 'Live-in' %}
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: #d4efdf; color: #1e8449;">
+                                Live-in
+                            </span>
+                        {% else %}
+                            <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; background-color: #d6eaf8; color: #1a5276;">
+                                Live-out
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px;">{{ schedule.daily_start_time|time:"H:i" }} - {{ schedule.daily_end_time|time:"H:i" }}</td>
+                    <td style="padding: 12px;">{{ schedule.assignment.caregiver.full_name }}</td>
+                    <td style="padding: 12px;">{{ schedule.assignment.client.full_name }}</td>
+                    <td style="padding: 12px; font-size: 13px;">
+                        {% if att %}
+                            <div style="font-size: 11px; color: #7f8c8d; margin-bottom: 2px;">{{ att.date|date:"d M Y" }}</div>
+                            <strong>In:</strong>
+                            {% if att.check_in_time %}
+                                {{ att.check_in_time|time:"H:i" }}
+                                {% if att.check_in_lat and att.check_in_lng %}
+                                    <a href="https://www.google.com/maps?q={{ att.check_in_lat }},{{ att.check_in_lng }}"
+                                       target="_blank"
+                                       style="color: #2980b9; text-decoration: none; font-size: 11px;">(View Map)</a>
+                                {% endif %}
+                            {% else %}--{% endif %}
+                            <br>
+                            <strong>Out:</strong>
+                            {% if att.check_out_time %}
+                                {{ att.check_out_time|time:"H:i" }}
+                                {% if att.check_out_lat and att.check_out_lng %}
+                                    <a href="https://www.google.com/maps?q={{ att.check_out_lat }},{{ att.check_out_lng }}"
+                                       target="_blank"
+                                       style="color: #2980b9; text-decoration: none; font-size: 11px;">(View Map)</a>
+                                {% endif %}
+                            {% else %}--{% endif %}
+                        {% else %}
+                            <span style="color: #7f8c8d;">Not started</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 12px; white-space: nowrap;">
+                        {% if schedule.status == 'Completed' or schedule.status == 'Cancelled' %}
+                            <span style="padding: 5px 12px; background-color: #ecf0f1; color: #7f8c8d; border-radius: 4px; font-size: 13px;">{{ schedule.status }}</span>
+                        {% elif not att or att.check_out_time %}
+                            <a href="{% url 'check_in' schedule.id %}"
+                               style="padding: 5px 12px; background-color: #27ae60; color: white; text-decoration: none; border-radius: 4px; font-size: 13px;">Check In</a>
+                        {% else %}
+                            <a href="{% url 'check_out' att.id %}"
+                               style="padding: 5px 12px; background-color: #e67e22; color: white; text-decoration: none; border-radius: 4px; font-size: 13px;">Check Out</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endwith %}
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:30px;">No schedules available for attendance tracking.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,479 @@
+{% extends "core/base.html" %}
+
+{% block content %}
+<style>
+  .hf-finance-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+  }
+  .hf-top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .hf-top-bar h2 {
+    margin: 0 0 4px;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .hf-top-bar p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: #64748b;
+  }
+  .hf-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hf-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .hf-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f766e;
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .hf-kpi-card.momo { border-left-color: #d97706; }
+  .hf-kpi-card.bank { border-left-color: #2563eb; }
+  .hf-kpi-card.fees { border-left-color: #dc2626; }
+  .hf-kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748b;
+  }
+  .hf-kpi-value {
+    font-size: 1.35rem;
+    font-weight: 700;
+    margin: 6px 0;
+  }
+  .hf-kpi-sub {
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+  .hf-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .hf-panel-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin: 0 0 14px;
+  }
+  .hf-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px 14px;
+    align-items: end;
+  }
+  .hf-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hf-field.wide {
+    grid-column: span 2;
+  }
+  .hf-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #334155;
+  }
+  .hf-field input,
+  .hf-field select {
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: #0f172a;
+  }
+  .hf-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hf-btn-primary {
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .hf-btn-outline {
+    background: #ffffff;
+    color: #334155;
+    border-color: #cbd5e1;
+  }
+  .hf-btn-danger-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 0.78rem;
+    background: #fff1f2;
+    color: #be123c;
+    border-color: #fecdd3;
+  }
+  .hf-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .hf-filter-row input,
+  .hf-filter-row select {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    background: #fff;
+  }
+  .hf-table-wrap {
+    overflow-x: auto;
+  }
+  .hf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+  .hf-table th {
+    text-align: left;
+    padding: 10px 12px;
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+    border-bottom: 1px solid #e2e8f0;
+    white-space: nowrap;
+  }
+  .hf-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: top;
+  }
+  .hf-num {
+    text-align: right !important;
+    white-space: nowrap;
+  }
+  .hf-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .hf-badge-in { background: #dcfce7; color: #166534; }
+  .hf-badge-out { background: #fee2e2; color: #991b1b; }
+  .hf-badge-momo { background: #fef3c7; color: #92400e; }
+  .hf-badge-bank { background: #dbeafe; color: #1e40af; }
+  .text-pos { color: #15803d; }
+  .text-neg { color: #b91c1c; }
+  @media (max-width: 640px) {
+    .hf-field.wide { grid-column: span 1; }
+  }
+</style>
+
+<div class="hf-finance-wrap">
+  <div class="hf-top-bar">
+    <div>
+      <h2>Agency Finance Ledger</h2>
+      <p>MoMo &amp; Bank inflows, outflows, and transaction charges</p>
+    </div>
+
+    <div class="hf-actions">
+      <form method="get" style="display:flex;align-items:center;gap:6px;margin:0;">
+        <label for="currencySelect" style="font-size:0.84rem;font-weight:600;">Currency:</label>
+        <select id="currencySelect" name="currency" onchange="this.form.submit()" style="height:34px;padding:0 8px;border:1px solid #cbd5e1;border-radius:7px;">
+          {% for code in available_currencies %}
+            <option value="{{ code }}" {% if currency == code %}selected{% endif %}>{{ code }}</option>
+          {% endfor %}
+        </select>
+      </form>
+
+      <a href="{% url 'export_finance_csv' %}?currency={{ currency }}" class="hf-btn hf-btn-outline">
+        Export CSV
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="hf-kpi-grid">
+    <div class="hf-kpi-card">
+      <div class="hf-kpi-label">Net Agency Balance</div>
+      <div class="hf-kpi-value {% if overall.net_balance >= 0 %}text-pos{% else %}text-neg{% endif %}">
+        {{ currency }} {{ overall.net_balance|floatformat:2 }}
+      </div>
+      <div class="hf-kpi-sub">In: {{ overall.in_gross|floatformat:2 }} · Out: {{ overall.out_gross|floatformat:2 }}</div>
+    </div>
+
+    <div class="hf-kpi-card momo">
+      <div class="hf-kpi-label">MoMo Wallet Balance</div>
+      <div class="hf-kpi-value">{{ currency }} {{ momo.net_balance|floatformat:2 }}</div>
+      <div class="hf-kpi-sub">In: {{ momo.in_gross|floatformat:2 }} · Out: {{ momo.out_gross|floatformat:2 }} · Fees: {{ momo.total_charges|floatformat:2 }}</div>
+    </div>
+
+    <div class="hf-kpi-card bank">
+      <div class="hf-kpi-label">Bank Account Balance</div>
+      <div class="hf-kpi-value">{{ currency }} {{ bank.net_balance|floatformat:2 }}</div>
+      <div class="hf-kpi-sub">In: {{ bank.in_gross|floatformat:2 }} · Out: {{ bank.out_gross|floatformat:2 }} · Fees: {{ bank.total_charges|floatformat:2 }}</div>
+    </div>
+
+    <div class="hf-kpi-card fees">
+      <div class="hf-kpi-label">Total Channel Charges</div>
+      <div class="hf-kpi-value text-neg">{{ currency }} {{ overall.total_charges|floatformat:2 }}</div>
+      <div class="hf-kpi-sub">MoMo: {{ momo.total_charges|floatformat:2 }} · Bank: {{ bank.total_charges|floatformat:2 }}</div>
+    </div>
+  </div>
+
+  <!-- Record Transaction -->
+  <div class="hf-panel">
+    <h3 class="hf-panel-title">Record Transaction</h3>
+    <div class="hf-panel">
+  <h3 class="hf-panel-title">Internal Channel Transfer (MoMo ↔ Bank)</h3>
+  <form method="post" action="{% url 'internal_channel_transfer' %}" class="hf-form-grid">
+    {% csrf_token %}
+    <input type="hidden" name="currency" value="{{ currency }}">
+    <div class="hf-field">
+      <label>From Channel *</label>
+      <select name="from_channel" required>
+        <option value="MoMo">Mobile Money (MoMo)</option>
+        <option value="Bank">Bank Transfer / Deposit</option>
+      </select>
+    </div>
+    <div class="hf-field">
+      <label>To Channel *</label>
+      <select name="to_channel" required>
+        <option value="Bank">Bank Transfer / Deposit</option>
+        <option value="MoMo">Mobile Money (MoMo)</option>
+      </select>
+    </div>
+    <div class="hf-field">
+      <label>Amount ({{ currency }}) *</label>
+      <input type="number" step="0.01" min="0.01" name="amount" placeholder="0.00" required>
+    </div>
+    <div class="hf-field">
+      <label>Transfer Charge</label>
+      <input type="number" step="0.01" min="0.00" name="charge_amount" value="0.00">
+    </div>
+    <div class="hf-field">
+      <label>Date *</label>
+      <input type="date" name="transaction_date" value="{{ today }}" required>
+    </div>
+    <div class="hf-field">
+      <label>Reference ID</label>
+      <input type="text" name="reference_id" placeholder="Tx / Deposit Ref">
+    </div>
+    <div class="hf-field">
+      <button type="submit" class="hf-btn hf-btn-outline">Transfer Funds</button>
+    </div>
+  </form>
+</div>
+    <form method="post" class="hf-form-grid">
+      {% csrf_token %}
+
+      <div class="hf-field">
+        <label>Flow *</label>
+        <select name="direction" required>
+          {% for val, label in direction_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="hf-field">
+        <label>Channel *</label>
+        <select name="channel" required>
+          {% for val, label in channel_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="hf-field">
+        <label>Category *</label>
+        <select name="category" required>
+          {% for val, label in category_choices %}
+            <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="hf-field">
+        <label>Currency</label>
+        <input type="text" name="currency" value="{{ currency }}" maxlength="10" required>
+      </div>
+
+      <div class="hf-field">
+        <label>Gross Amount *</label>
+        <input type="number" step="0.01" min="0.01" name="gross_amount" placeholder="0.00" required>
+      </div>
+
+      <div class="hf-field">
+        <label>Charges / Fees</label>
+        <input type="number" step="0.01" min="0.00" name="charge_amount" value="0.00">
+      </div>
+
+      <div class="hf-field">
+        <label>Date *</label>
+        <input type="date" name="transaction_date" value="{{ today }}" required>
+      </div>
+
+      <div class="hf-field">
+        <label>MoMo Tx ID / Bank Ref</label>
+        <input type="text" name="reference_id" placeholder="e.g., MP261125.1945">
+      </div>
+
+      <div class="hf-field">
+        <label>Client</label>
+        <select name="client">
+          <option value="">— None —</option>
+          {% for c in clients %}
+            <option value="{{ c.id }}">{{ c.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="hf-field">
+        <label>Caregiver</label>
+        <select name="caregiver">
+          <option value="">— None —</option>
+          {% for cg in caregivers %}
+            <option value="{{ cg.id }}">{{ cg.full_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="hf-field wide">
+        <label>Notes / Narration</label>
+        <input type="text" name="description" placeholder="Shift block payment, payout, logistics...">
+      </div>
+
+      <div class="hf-field">
+        <button type="submit" class="hf-btn hf-btn-primary">Save Transaction</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Ledger Table -->
+  <div class="hf-panel">
+    <h3 class="hf-panel-title">Transaction Ledger</h3>
+    <div style="color:#94a3b8;font-size:0.76rem;">
+  Logged by {{ tx.recorded_by.username|default:"System" }} · {{ tx.created_at|date:"M d, H:i" }}
+</div>
+
+    <form method="get" class="hf-filter-row">
+      <input type="hidden" name="currency" value="{{ currency }}">
+      <input type="text" name="q" value="{{ query }}" placeholder="Search ref, client, caregiver, note..." style="min-width:210px;">
+      <select name="direction">
+        <option value="">All Flows</option>
+        {% for val, label in direction_choices %}
+          <option value="{{ val }}" {% if selected_direction == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="channel">
+        <option value="">All Channels</option>
+        {% for val, label in channel_choices %}
+          <option value="{{ val }}" {% if selected_channel == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <select name="category">
+        <option value="">All Categories</option>
+        {% for val, label in category_choices %}
+          <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="hf-btn hf-btn-primary">Filter</button>
+      <a href="{% url 'finance_dashboard' %}?currency={{ currency }}" class="hf-btn hf-btn-outline">Reset</a>
+    </form>
+
+    <div class="hf-table-wrap">
+      <table class="hf-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Flow</th>
+            <th>Channel</th>
+            <th>Category</th>
+            <th class="hf-num">Gross</th>
+            <th class="hf-num">Charges</th>
+            <th class="hf-num">Net Impact</th>
+            <th>Ref / Details</th>
+            <th class="hf-num">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tx in page_obj %}
+            <tr>
+              <td>{{ tx.transaction_date }}</td>
+              <td>
+                {% if tx.direction == "Inflow" %}
+                  <span class="hf-badge hf-badge-in">Money In</span>
+                {% else %}
+                  <span class="hf-badge hf-badge-out">Money Out</span>
+                {% endif %}
+              </td>
+              <td>
+                <input type="month" name="month" value="{{ selected_month }}" onchange="this.form.submit()" style="height:34px;padding:0 8px;border:1px solid #cbd5e1;border-radius:7px;">
+                <span class="hf-badge {% if tx.channel == 'MoMo' %}hf-badge-momo{% else %}hf-badge-bank{% endif %}">
+                  {{ tx.channel }}
+                </span>
+              </td>
+              <td>{{ tx.category }}</td>
+              <td class="hf-num"><strong>{{ tx.currency }} {{ tx.gross_amount|floatformat:2 }}</strong></td>
+              <td class="hf-num text-neg">{{ tx.currency }} {{ tx.charge_amount|floatformat:2 }}</td>
+              <td class="hf-num {% if tx.direction == 'Inflow' %}text-pos{% else %}text-neg{% endif %}">
+                <strong>{% if tx.direction == "Inflow" %}+{% else %}-{% endif %}{{ tx.currency }} {{ tx.total_impact|floatformat:2 }}</strong>
+              </td>
+              <td>
+                {% if tx.reference_id %}<div><strong>Ref:</strong> {{ tx.reference_id }}</div>{% endif %}
+                {% if tx.client %}<div><strong>Client:</strong> {{ tx.client.full_name }}</div>{% endif %}
+                {% if tx.caregiver %}<div><strong>Caregiver:</strong> {{ tx.caregiver.full_name }}</div>{% endif %}
+                {% if tx.description %}<div style="color:#64748b;">{{ tx.description }}</div>{% endif %}
+              </td>
+              <td class="hf-num">
+                <form method="post" action="{% url 'delete_financial_transaction' tx.id %}" onsubmit="return confirm('Delete this transaction?');" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="hf-btn hf-btn-danger-sm">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="9" style="text-align:center;color:#64748b;padding:24px;">
+                No financial transactions recorded for {{ currency }} yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

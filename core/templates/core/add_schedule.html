@@ -1,0 +1,119 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health First | Add Schedule</title>
+    <link rel="stylesheet" href="{% static 'core/style.css' %}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            HEALTH <span>FIRST</span>
+        </div>
+
+        <ul>
+            <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+            <li><a href="{% url 'clients' %}">Clients</a></li>
+            <li><a href="{% url 'caregivers' %}">Caregivers</a></li>
+            <li><a href="{% url 'assignments' %}">Assignments</a></li>
+            <li><a href="{% url 'schedules' %}" class="active">Schedules</a></li>
+            <li><a href="{% url 'attendance_list' %}">Attendance</a></li>
+            <li><a href="{% url 'care_report_list' %}">Care Reports</a></li>
+            <li><a href="{% url 'settings' %}">Settings</a></li>
+        </ul>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h1>Schedule a Shift Block</h1>
+                <p class="welcome-text">Create a new Live-in or Live-out shift block for an active assignment.</p>
+            </div>
+            
+            <div class="user-profile">
+                <div class="profile-avatar">A</div>
+                <div class="profile-details">
+                    <strong>Administrator</strong>
+                    <small>System Manager</small>
+                </div>
+            </div>
+        </div>
+
+        <section class="content-panel" style="max-width: 800px;">
+
+            {% if messages %}
+                <div style="margin-bottom: 20px;">
+                    {% for message in messages %}
+                        <div style="padding: 12px 15px; border-radius: 5px; margin-bottom: 10px; font-weight: bold;
+                            {% if message.tags == 'error' %}background-color: #fee2e2; color: #991b1b;{% else %}background-color: #dcfce7; color: #166534;{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <form method="POST" action="{% url 'add_schedule' %}">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-weight:bold; margin-bottom:8px;">Select Assignment (Client & Caregiver)</label>
+                    <select name="assignment" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                        <option value="">-- Select Active Assignment --</option>
+                        {% for assignment in assignments %}
+                            <option value="{{ assignment.id }}">
+                                {{ assignment.client.full_name }} & {{ assignment.caregiver.full_name }} - {{ assignment.service_type }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label style="display:block; font-weight:bold; margin-bottom:8px;">Shift Type</label>
+                    <select name="shift_type" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                        <option value="Live-out">Live-out (Daily Check-in & Check-out)</option>
+                        <option value="Live-in">Live-in (15-Day Block — Check-out on Final Day)</option>
+                    </select>
+                </div>
+
+                <div style="display:flex; gap:20px; margin-bottom: 20px;">
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:bold; margin-bottom:8px;">Start Date</label>
+                        <input type="date" name="start_date" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:bold; margin-bottom:8px;">End Date</label>
+                        <input type="date" name="end_date" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:20px; margin-bottom: 20px;">
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:bold; margin-bottom:8px;">Daily Start Time</label>
+                        <input type="time" name="daily_start_time" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                    <div style="flex:1;">
+                        <label style="display:block; font-weight:bold; margin-bottom:8px;">Daily End Time</label>
+                        <input type="time" name="daily_end_time" required style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:15px; margin-top:30px;">
+                    <button type="submit" style="background-color:#166534; color:white; border:none; padding:12px 24px; border-radius:5px; cursor:pointer; font-weight:bold;">Save Schedule</button>
+                    <a href="{% url 'schedules' %}" style="padding:12px 24px; text-decoration:none; color:#555; background-color:#f1f1f1; border-radius:5px; font-weight:bold;">Cancel</a>
+                </div>
+            </form>
+
+        </section>
+    </main>
+
+</div>
+
+</body>
+</html>

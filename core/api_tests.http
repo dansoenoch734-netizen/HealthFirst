@@ -1,0 +1,24 @@
+POST http://127.0.0.1:8000/api/login/
+Content-Type: application/json
+
+{
+    "username": "innovativeideas",
+    "password": "@DAN434af800"
+}
+
+###
+
+POST http://127.0.0.1:8000/api/attendance/check-in/2/
+Content-Type: application/json
+Authorization: Token f4b9e8de3d63c9d61609e51cea320f55101d9ab6
+
+{
+    "latitude": "5.6037",
+    "longitude": "-0.1870",
+    "notes": "Arrived on time. Client is resting."
+}
+###
+
+GET http://127.0.0.1:8000/api/schedules/caregiver/2/
+Content-Type: application/json
+Authorization: Token f4b9e8de3d63c9d61609e51cea320f55101d9ab6

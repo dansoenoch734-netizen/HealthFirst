@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Biometric Security{% endblock %}
+
+{% block content %}
+<div class="topbar" style="margin-bottom: 25px;">
+    <div>
+        <h1>Security Settings</h1>
+        <p class="welcome-text">Manage your Passkeys and Biometric login.</p>
+    </div>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 600px;">
+    <h2 style="margin-top: 0; color: #2c3e50;">Device Biometrics</h2>
+    <p style="color: #7f8c8d; margin-bottom: 25px;">Register your fingerprint or Face ID to enable secure, one-tap check-ins for your shifts.</p>
+    
+    {% if has_passkey %}
+        <div style="background-color: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 20px; font-weight: bold;">
+            ✅ Biometrics are registered and active for this account.
+        </div>
+    {% endif %}
+
+    <button id="registerBtn" style="background-color: #8e44ad; color: white; border: none; padding: 12px 24px; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 16px;">
+        {% if has_passkey %}Update Biometrics{% else %}🔐 Register Fingerprint / Face ID{% endif %}
+    </button>
+    <p id="statusMsg" style="margin-top: 15px; font-weight: bold;"></p>
+</div>
+
+<!-- SimpleWebAuthn Browser Script -->
+<script src="https://unpkg.com/@simplewebauthn/browser/dist/bundle/index.umd.min.js"></script>
+<script>
+    const { startRegistration } = SimpleWebAuthnBrowser;
+
+    document.getElementById('registerBtn').addEventListener('click', async () => {
+        const statusMsg = document.getElementById('statusMsg');
+        statusMsg.innerText = "Requesting secure challenge from server...";
+        statusMsg.style.color = "#f39c12";
+
+        try {
+            // 1. Get the challenge from Django
+            const resp = await fetch("{% url 'passkey_register_begin' %}");
+            const options = await resp.json();
+
+            statusMsg.innerText = "Please scan your fingerprint or face...";
+            
+            // 2. Trigger the native Biometric prompt on the device
+            const attResp = await startRegistration(options);
+
+            statusMsg.innerText = "Verifying signature with server...";
+
+            // 3. Send the signature back to Django
+            const verificationResp = await fetch("{% url 'passkey_register_complete' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify(attResp),
+            });
+
+            const verificationJSON = await verificationResp.json();
+            
+            if (verificationJSON.status === 'success') {
+                statusMsg.innerText = "✅ Biometrics registered successfully!";
+                statusMsg.style.color = "#27ae60";
+                setTimeout(() => window.location.reload(), 1500);
+            } else {
+                throw new Error(verificationJSON.message);
+            }
+        } catch (error) {
+            console.error(error);
+            statusMsg.innerText = "❌ Registration failed: " + error.message;
+            statusMsg.style.color = "#c0392b";
+        }
+    });
+</script>
+{% endblock %}
